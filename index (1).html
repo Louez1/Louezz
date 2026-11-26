@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+
+       <script src="script.js"></script>
+    </body>
+</html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай вариант</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            text-align: center;
+            z-index: 10;
+        }
+        h1 { font-size: 1.8rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .score { font-size: 1rem; color: #a0d8ff; margin-bottom: 20px; font-weight: bold; }
+        .question { font-size: 1.3rem; margin-bottom: 25px; line-height: 1.4; min-height: 60px; font-weight: 600; }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
+            font-weight: 500;
+        }
+        .option:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        .option.correct { background: #28a745 !important; border-color: #28a745; }
+        .option.wrong { background: #dc3545 !important; border-color: #dc3545; }
+        
+        .btn-next {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #ff9800;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn-next:hover { background: #e68a00; }
+        
+        .result { display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 10px; color: #ffeb3b; }
+        .result p { font-size: 1.2rem; margin-bottom: 20px; }
+        .btn-restart {
+            padding: 12px 25px;
+            background: #2196f3;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn-restart:hover { background: #1976d2; }
+
+        /* Секретная кнопка ДА */
+        #secret-da-btn {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: none;
+            z-index: 20;
+        }
+        #secret-da-btn:hover { background: rgba(255,255,255,0.4); }
+
+        #watermelon-box {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border: 1px solid #ff4081;
+        }
+        #watermelon-input {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            width: 70%;
+            outline: none;
+        }
+        #watermelon-check {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            background: #ff4081;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        /* Маленькое окошко с соцсетями (появляется в самом конце) */
+        .socials-box {
+            display: none;
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.5s ease-out;
+        }
+        .socials-box p {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+        .socials-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .social-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .social-btn:hover { transform: scale(1.1); }
+        .s-max { background: #3a86ff; }
+        .s-vk { background: #0077FF; }
+        .s-tg { background: #0088cc; }
+        .s-ds { background: #5865F2; }
+        .s-wa { background: #25D366; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Секретная кнопка для 3 вопроса -->
+    <button id="secret-da-btn" onclick="secretYesClick()">ДА</button>
+
+    <div class="container">
+        <div id="quiz-section">
+            <h1>Угадай вариант</h1>
+            <div class="score">Счёт: <span id="score">0</span></div>
+            <div class="question" id="question">Загрузка...</div>
+            <div class="options" id="options"></div>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">Далее</button>
+            
+            <!-- Поле для ввода секретного слова "Арбуз" -->
+            <div id="watermelon-box">
+                <p style="font-size: 0.9rem; margin-bottom: 8px; color: #ffb3d9;">Секретное слово?</p>
+                <input type="text" id="watermelon-input" placeholder="Введи слово...">
+                <button id="watermelon-check" onclick="checkWatermelon()">Проверить</button>
+            </div>
+        </div>
+
+        <div class="result" id="result-section">
+            <h2>Игра окончена!</h2>
+            <p>Твой результат: <span id="final-score">0</span> из <span id="total-questions">0</span></p>
+            <button class="btn-restart" onclick="restartQuiz()">Играть снова</button>
+            
+            <!-- Окошко с соцсетями -->
+            <div class="socials-box" id="socials-box">
+                <p>Мои соцсети:</p>
+                <div class="socials-grid">
+                    <button class="social-btn s-max" onclick="showSecret()">MAX</button>
+                    <button class="social-btn s-vk" onclick="showSecret()">VK</button>
+                    <button class="social-btn s-tg" onclick="showSecret()">Telegram</button>
+                    <button class="social-btn s-ds" onclick="showSecret()">Discord</button>
+                    <button class="social-btn s-wa" onclick="showSecret()">WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Что я люблю больше?",
+                options: ["Пиццу", "Бургер", "Шаурма", "Суши"],
+                answer: 2
+            },
+            {
+                question: "Какое приложение для программирования я люблю?",
+                options: ["Texter", "PythonPC", "Notepad Windows", "Pydroid3"],
+                answer: 1
+            },
+            {
+                question: "Ты скучаешь по нам?",
+                options: ["Нет", "Нет", "Нет", "Нет"],
+                answer: -1,
+                secret: true
+            },
+            {
+                question: "Какой у твоей мамы телефон?",
+                options: ["Samsung A10", "Samsung s10lite", "Honor x7d", "Samsung s21"],
+                answer: 1
+            },
+            {
+                question: "Что за процессор у тебя на телефоне?",
+                options: ["Snapdragon 8elite", "Snapdragon 7+", "Snapdragon 8elite +", "Dimensty MediaTek 9800"],
+                answer: 0
+            },
+            {
+                question: "Перекормить ли мы пушока?",
+                options: ["Да, конечно", "Нет", "Ну он кушать хочет", "Не знаю"],
+                answer: 2
+            },
+            {
+                question: "Нолик обосрал ли люстру?",
+                options: ["Да", "Может быть", "Возможно", "Наверняка"],
+                answer: 0
+            },
+            {
+                question: "Даниру сколько месяцев?",
+                options: ["9", "8", "7", "6", "5", "4", "3", "2", "1", "0.5"],
+                answer: 4
+            },
+            {
+                question: "ДЗ сделали?",
+                options: ["Да", "Нет"],
+                answer: 0
+            },
+            {
+                question: "Мы ложимся спать?",
+                options: ["Нет"], // Оставлено только "Нет"
+                answer: 0,
+                hint: true
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            document.getElementById("question").innerText = q.question;
+            
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement("div");
+                btn.className = "option";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsDiv.appendChild(btn);
+            });
+
+            document.getElementById("btn-next").style.display = "none";
+            
+            // Секретная кнопка для 3 вопроса
+            if (q.secret) {
+                document.getElementById("secret-da-btn").style.display = "block";
+            } else {
+                document.getElementById("secret-da-btn").style.display = "none";
+            }
+
+            // Поле для арбуза для 10 вопроса
+            if (q.hint) {
+                document.getElementById("watermelon-box").style.display = "block";
+            } else {
+                document.getElementById("watermelon-box").style.display = "none";
+            }
+        }
+
+        function secretYesClick() {
+            if (answered || !questions[currentQuestion].secret) return;
+            answered = true;
+            
+            const allOptions = document.querySelectorAll(".option");
+            allOptions.forEach(opt => opt.style.pointerEvents = "none");
+
+            score++;
+            document.getElementById("score").innerText = score;
+            document.getElementById("secret-da-btn").style.display = "none";
+            document.getElementById("btn-next").style.display = "block";
+            
+            alert("Я тоже скучаю! ❤️");
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            if (answered) return;
+            answered = true;
+            
+            const q = questions[currentQuestion];
+            const allOptions = document.querySelectorAll(".option");
+            
+            allOptions.forEach(opt => opt.style.pointerEvents = "none");
+
+            if (selectedIndex === q.answer) {
+                btn.classList.add("correct");
+                score++;
+            } else {
+                btn.classList.add("wrong");
+                if (q.answer >= 0 && allOptions[q.answer]) {
+                    allOptions[q.answer].classList.add("correct");
+                }
+            }
+
+            document.getElementById("score").innerText = score;
+            document.getElementById("btn-next").style.display = "block";
+        }
+
+        function checkWatermelon() {
+            const val = document.getElementById("watermelon-input").value.trim().toLowerCase();
+            if (val === "арбуз") {
+                alert("🍉 Ура! Мы идём спать! Спокойной ночи! 🌙");
+            } else {
+                alert("Неправильное слово. Попробуй ещё раз.");
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById("quiz-section").style.display = "none";
+            document.getElementById("result-section").style.display = "block";
+            document.getElementById("final-score").innerText = score;
+            document.getElementById("total-questions").innerText = questions.length;
+            document.getElementById("secret-da-btn").style.display = "none";
+            
+            document.getElementById("socials-box").style.display = "block";
+        }
+
+        function showSecret() {
+            alert("Напишите слово: Вкусный Арбуз");
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById("score").innerText = score;
+            document.getElementById("quiz-section").style.display = "block";
+            document.getElementById("result-section").style.display = "none";
+            document.getElementById("socials-box").style.display = "none";
+            loadQuestion();
+        }
+
+        window.onload = loadQuestion;
+    </script>
+
+</body>
+</html>
